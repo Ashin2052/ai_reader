@@ -7,8 +7,13 @@ class NoteRepository {
 
   NoteRepository(this._isar);
 
-  Future<List<Note>> getAll() =>
-      _isar.notes.where().sortByUpdatedAtDesc().findAll();
+  Future<List<Note>> getAll() async {
+    final notes = await _isar.notes.where().sortByUpdatedAtDesc().findAll();
+    for (final note in notes) {
+      await note.book.load();
+    }
+    return notes;
+  }
 
   Future<void> save(Note note) async {
     await _isar.writeTxn(() => _isar.notes.put(note));
